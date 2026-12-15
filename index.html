@@ -165,6 +165,13 @@ h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-1px;margin:8px 0 14px;font-w
 .contact-list small{display:block;color:#8d97b0;font-size:12.5px}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:44px 0}
 
+.ai-card{position:relative;display:flex;flex-direction:column;gap:10px;border-top:3px solid var(--accent)}
+.ai-card .btns{margin-top:auto;padding-top:6px}
+.live-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#dcfce7;color:#15803d;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+.live-pill .dot{width:7px;height:7px;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.live-pill.code{background:var(--accent-soft);color:#3730a3}.live-pill.code .dot{background:var(--accent);box-shadow:none}
+.btn-outline{border:1px solid #c7cbff;color:var(--accent);background:#fff}.btn-outline:hover{background:var(--accent-soft)}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 .rise{animation:rise .8s ease both}
@@ -222,7 +229,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:44px 0}
       <a href="#impact">Impact</a>
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
+      <a href="#ai-projects">AI Projects</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </div>
   </div>
@@ -394,12 +401,49 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:44px 0}
   </div>
 </section>
 
+<section id="ai-projects" class="reveal">
+  <div class="kicker">Live AI projects</div>
+  <h2>Try them yourself</h2>
+  <p class="lead">Generative AI projects built with .NET 8. They're deployed and free to try. The first request may take up to a minute while the free server wakes up.</p>
+  <div class="two">
+    <div class="card ai-card">
+      <span class="live-pill"><span class="dot"></span>Live demo</span>
+      <h3>RecruitAI: AI Recruitment Assistant</h3>
+      <p>Ranks resumes against a job description. Vector search finds the closest candidates, then an LLM gives each one a fit score, strengths, gaps and interview questions. You can also ask questions across all resumes (RAG).</p>
+      <div class="tags"><span class="tag">.NET 8 Web API</span><span class="tag">Angular 20</span><span class="tag">Google Gemini</span><span class="tag">MongoDB Atlas Vector Search</span><span class="tag">RAG</span><span class="tag">xUnit</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span></div>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://sumitnikam3.github.io/ai-recruitment-assistant/" target="_blank" rel="noopener">Open live demo <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline" href="https://github.com/sumitnikam3/ai-recruitment-assistant" target="_blank" rel="noopener"><svg class="i fill"><use href="#i-gh"/></svg>Code</a>
+      </div>
+    </div>
+    <div class="card ai-card">
+      <span class="live-pill"><span class="dot"></span>Live on this page</span>
+      <h3>Ask Sumit: AI portfolio assistant</h3>
+      <p>The chat button in the bottom-right corner. It answers questions about my experience using only facts from my profile. It has per-visitor rate limiting, a CORS allow-list and guardrails against prompt injection.</p>
+      <div class="tags"><span class="tag">.NET 8 Minimal API</span><span class="tag">Google Gemini</span><span class="tag">Rate limiting</span><span class="tag">HttpClientFactory</span><span class="tag">xUnit</span><span class="tag">Docker on Render</span></div>
+      <div class="btns">
+        <a class="btn btn-primary" href="#" onclick="document.getElementById('askFab').click();return false;">Ask a question <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline" href="https://github.com/sumitnikam3/ask-sumit-api" target="_blank" rel="noopener"><svg class="i fill"><use href="#i-gh"/></svg>Code</a>
+      </div>
+    </div>
+    <div class="card ai-card">
+      <span class="live-pill code"><span class="dot"></span>Source code</span>
+      <h3>Sentinel: Real-Time Fraud Detection</h3>
+      <p>A live monitoring dashboard that scores transactions with ML.NET anomaly detection plus explainable risk rules, and pushes alerts instantly over SignalR.</p>
+      <div class="tags"><span class="tag">ASP.NET Core 8</span><span class="tag">Angular 18</span><span class="tag">ML.NET</span><span class="tag">SignalR</span><span class="tag">MongoDB</span><span class="tag">xUnit</span></div>
+      <div class="btns">
+        <a class="btn btn-outline" href="https://github.com/sumitnikam3/fraud-detection-poc" target="_blank" rel="noopener"><svg class="i fill"><use href="#i-gh"/></svg>Code</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="projects" class="reveal">
   <div class="kicker">Projects &amp; Education</div>
-  <h2>Beyond the day job</h2>
+  <h2>Academic projects &amp; education</h2>
   <div class="two">
     <div class="card">
-      <h3 style="margin-bottom:14px">Full stack projects</h3>
+      <h3 style="margin-bottom:14px">Academic full stack projects</h3>
       <div class="proj" style="padding-top:0">
         <h4>Bhatkanti: tourism &amp; travel booking app</h4>
         <div class="tags"><span class="tag">ASP.NET Core Web API</span><span class="tag">React.js</span><span class="tag">SQL Server</span><span class="tag">EF Core</span></div>
