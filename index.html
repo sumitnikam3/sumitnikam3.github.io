@@ -644,8 +644,13 @@ onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
 .ask-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;background:#f6f7fb}
 .ask-chips button{border:1px solid #c7cbff;background:#eef0ff;color:#3730a3;border-radius:999px;padding:6px 11px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;cursor:pointer}
 .ask-chips button:hover{background:#e0e3ff}
+.ask-follow{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}
+.ask-follow button{border:1px solid #c7cbff;background:#fff;color:#3730a3;border-radius:999px;padding:6px 11px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;cursor:pointer;animation:askin .25s ease both}
+.ask-follow button:hover{background:#eef0ff}
+.ask-caret{display:inline-block;width:7px;height:1em;vertical-align:-2px;background:#4f46e5;margin-left:2px;animation:askblink .8s steps(1) infinite}
+@keyframes askblink{50%{opacity:0}}
 .ask-form{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e8f0;background:#fff}
-.ask-form input{flex:1;border:1px solid #e5e8f0;border-radius:12px;padding:11px 13px;font-family:inherit;font-size:14.5px;outline:none}
+.ask-form input{flex:1;min-width:0;border:1px solid #e5e8f0;border-radius:12px;padding:11px 13px;font-family:inherit;font-size:16px;outline:none}
 .ask-form input:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.2)}
 .ask-form button{border:0;border-radius:12px;padding:0 16px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
 .ask-form button:disabled{opacity:.5;cursor:default}
@@ -717,7 +722,7 @@ onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
     panel.classList.add("open"); warm();
     if (!greeted) {
       greeted = true;
-      add("bot", "Hi! 👋 I'm an AI assistant trained on <b>Sumit Nikam's</b> profile. Ask me about his experience, skills or projects.");
+      add("bot", "Hey there! 👋 I'm Sumit's AI sidekick. Ask me anything about his work, like the time he made a CRM search <b>100× faster</b>, or what he's building with AI.");
     }
     setTimeout(() => input.focus(), 50);
   }
@@ -726,10 +731,55 @@ onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
   chips.addEventListener("click", e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
   form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
 
+  // The API ends each reply with "SUGGESTIONS: q1 | q2". Split it off.
+  function splitSuggestions(reply) {
+    const lines = (reply || "").trim().split("\n");
+    let suggestions = [];
+    const idx = lines.findIndex(l => /^\s*SUGGESTIONS\s*:/i.test(l));
+    if (idx >= 0) {
+      suggestions = lines[idx].replace(/^\s*SUGGESTIONS\s*:/i, "").split("|")
+        .map(q => q.trim().replace(/^[-*•"]+|["]+$/g, "")).filter(q => q.length > 2 && q.length < 80).slice(0, 2);
+      lines.splice(idx, 1);
+    }
+    return { answer: lines.join("\n").trim(), suggestions };
+  }
+
+  // Reveal the answer word by word, like a live chat.
+  function typeOut(el, text) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const words = text.split(/(\s+)/);
+    if (reduce || words.length < 4) { el.innerHTML = format(text); return Promise.resolve(); }
+    return new Promise(resolve => {
+      let i = 0;
+      const step = () => {
+        i = Math.min(words.length, i + 3);
+        el.innerHTML = format(words.slice(0, i).join("")) + (i < words.length ? '<span class="ask-caret"></span>' : "");
+        body.scrollTop = body.scrollHeight;
+        if (i < words.length) setTimeout(step, 28); else resolve();
+      };
+      step();
+    });
+  }
+
+  function showFollowUps(list) {
+    body.querySelectorAll(".ask-follow").forEach(n => n.remove());
+    if (!list.length) return;
+    const wrap = document.createElement("div");
+    wrap.className = "ask-follow";
+    list.forEach(q => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = q;
+      b.addEventListener("click", () => { wrap.remove(); ask(q); });
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap); body.scrollTop = body.scrollHeight;
+  }
+
   async function ask(text) {
     text = (text || "").trim();
     if (!text || busy) return;
     busy = true; send.disabled = true; input.value = ""; chips.style.display = "none";
+    body.querySelectorAll(".ask-follow").forEach(n => n.remove());
     add("user", esc(text));
     const typing = add("bot", '<span class="ask-typing"><i></i><i></i><i></i></span>');
     const slow = setTimeout(() => {
@@ -744,8 +794,10 @@ onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
       const data = await res.json().catch(() => ({}));
       if (res.status === 429) throw new Error("You're asking quickly! Please wait a minute and try again.");
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
-      typing.innerHTML = format(data.reply);
-      history.push({ role: "user", text }, { role: "model", text: data.reply });
+      const { answer, suggestions } = splitSuggestions(data.reply);
+      await typeOut(typing, answer);
+      history.push({ role: "user", text }, { role: "model", text: answer });
+      showFollowUps(suggestions);
     } catch (err) {
       typing.remove();
       add("note", esc(err.name === "AbortError" ? "The server took too long. Please try again." : (err.message || "Network error.")) +
